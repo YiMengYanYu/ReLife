@@ -1,0 +1,51 @@
+# ReLife 配置文件
+# 默认值严格对应参考项目 VickScarlet/remake 的 apps/web/src/config.ts。
+# 修改 game.* 参数会改变游戏规则；普通游玩建议保持默认。
+config-version: 1
+
+game:
+  # 完成多少局后解锁主菜单的“成就”“感谢”“人生档案”入口（参考值 1）
+  features-unlock-runs: 1
+  # 每局初始十连抽后必须选择的天赋数量（参考值 3；最小/最大均限制在 1..3）
+  min-talent-picks: 3
+  max-talent-picks: 3
+  # 每局抽出的天赋张数（1..10；显示布局上限为 10）
+  talent-pull-count: 10
+  # 经典模式初始可用属性点（参考值 20）
+  base-points: 20
+  # 单项属性最多投入点数（参考值 10）
+  allocation-limit: 10
+  # 初始快乐值（参考值 5）
+  initial-spirit: 5
+  # 每局可锁定的天赋数量（0..10，且不超过抽卡张数；参考值 1，表示只能锁 1 个）
+  lock-limit: 1
+  # 完成多少局后解锁“名人模式”选择（参考值 10）
+  mode-unlock-runs: 10
+  # 名人模式每次“都不是”重抽的角色数（1..6；参考值 3）
+  chara-pull-count: 3
+  # 名人模式角色抽取权重切线（参考值 10）
+  chara-weight-knife: 10
+  # 累计抽取多少个角色后出现“独一无二的我”入口（乘以角色总数 100；参考值 10）
+  unique-limit: 10
+  # 十连抽各稀有度基础权重（白 / 蓝 / 紫 / 橙；参考值 889 / 100 / 10 / 1）
+  # 紫概率会随重开次数翻倍（最多六倍），橙概率会随成就数翻倍（最多六倍）。
+  talent-rate-base:
+    white: 889
+    blue: 100
+    purple: 10
+    orange: 1
+
+ui:
+  # 自动播放每一步的间隔（tick，20 tick = 1 秒；参考网页自动间隔 500ms，即 10 tick）
+  auto-interval-ticks: 10
+  # 防止快速连点/重复结算的点击冷却（毫秒，0..2000）
+  click-cooldown-millis: 150
+
+storage:
+  # 每名玩家最多保留多少条已结算人生档案（0 表示不记录）
+  history-limit: 20
+
+auth:
+  # 可选：服务器安装并启用 AuthMe 时，通过其公开 API v3 检查登录状态；未登录玩家不能打开/继续游戏。
+  # 未安装 AuthMe 时此设置无副作用。若使用其它登录插件，请让其拦截 /relife 或通过权限控制 relife.play。
+  respect-authme: true

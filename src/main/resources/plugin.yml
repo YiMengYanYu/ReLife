@@ -1,0 +1,20 @@
+name: ReLife
+version: '${version}'
+main: org.ymyu.relife.ReLife
+api-version: '1.20'
+description: 人生重开模拟器（Minecraft / Spigot 移植版）
+authors: [ ymyu ]
+website: https://github.com/VickScarlet/remake
+commands:
+  relife:
+    description: 打开 ReLife 人生重开模拟器图形界面
+    usage: /relife [open|reload|status|help]
+    aliases: [ rl ]
+    permission: relife.play
+permissions:
+  relife.play:
+    description: 允许打开 ReLife 界面并游玩
+    default: true
+  relife.admin:
+    description: 允许查看 ReLife 运行状态与安全重载配置
+    default: op

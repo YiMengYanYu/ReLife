@@ -1,0 +1,87 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'org.ymyu'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
+        content {
+            includeGroup 'org.spigotmc'
+        }
+    }
+}
+
+dependencies {
+    compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
+    testImplementation 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
+    // Paper/Spigot 服务端自带 Gson；单元测试需要显式放入 test runtime classpath。
+    testImplementation 'com.google.code.gson:gson:2.10'
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+tasks.named('processResources') {
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand(version: project.version)
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+    }
+}
+
+// Windows + JDK 17 的 java 启动器按系统本地编码解析 @argfile。项目路径含中文时，Gradle 写入 UTF-8
+// 的测试工作进程 classpath 参数文件会变成乱码，导致 GradleWorkerMain 找不到。
+// 此时把测试运行时复制到纯 ASCII 的临时目录，并只把 ASCII 路径交给测试工作进程；编译和正常路径构建不受影响。
+def projectPathIsAscii = rootDir.absolutePath.every { it.codePointAt(0) < 128 }
+if (!projectPathIsAscii) {
+    def asciiTestRuntime = new File(System.getProperty('java.io.tmpdir'), 'relife-test-runtime')
+    tasks.register('prepareAsciiTestRuntime', Sync) {
+        dependsOn tasks.named('testClasses'), tasks.named('classes')
+        into asciiTestRuntime
+        from(sourceSets.test.output.classesDirs) {
+            into 'test-classes'
+        }
+        from(sourceSets.test.output.resourcesDir) {
+            into 'test-resources'
+        }
+        from(sourceSets.main.output.classesDirs) {
+            into 'main-classes'
+        }
+        from(sourceSets.main.output.resourcesDir) {
+            into 'main-resources'
+        }
+    }
+    tasks.named('test') {
+        dependsOn tasks.named('prepareAsciiTestRuntime')
+        workingDir = asciiTestRuntime
+        testClassesDirs = files(new File(asciiTestRuntime, 'test-classes'))
+        classpath = files(
+            new File(asciiTestRuntime, 'test-classes'),
+            new File(asciiTestRuntime, 'test-resources'),
+            new File(asciiTestRuntime, 'main-classes'),
+            new File(asciiTestRuntime, 'main-resources'),
+            configurations.testRuntimeClasspath
+        )
+    }
+}
